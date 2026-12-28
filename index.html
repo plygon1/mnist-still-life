@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow/4.22.0/tf.min.js"></script>
+</head>
+<body>
+  <div align="center">
+    <canvas id="output-canvas" style="width: 300px; height: 300px; image-rendering: pixelated;"></canvas>
+    <br>
+    <label><input type="checkbox" id="0">0</label>
+    <label><input type="checkbox" id="1">1</label>
+    <label><input type="checkbox" id="2">2</label>
+    <label><input type="checkbox" id="3">3</label>
+    <label><input type="checkbox" id="4">4</label>
+    <label><input type="checkbox" id="5">5</label>
+    <label><input type="checkbox" id="6">6</label>
+    <label><input type="checkbox" id="7">7</label>
+    <label><input type="checkbox" id="8">8</label>
+    <label><input type="checkbox" id="9">9</label>
+    <br>
+    <button id="generate">Generate</button>
+  </div>
+<script>
+async function generateImage(numbers) {
+  const model = await tf.loadGraphModel('./tfjs_model/model.json');
+  const sevenInput = tf.tensor2d([numbers]);
+  const prediction = model.predict(sevenInput);
+  const generatedImage = prediction.squeeze([0]);
+  const canvas = document.getElementById('output-canvas');
+  await tf.browser.toPixels(generatedImage, canvas);
+  sevenInput.dispose();
+  prediction.dispose();
+  generatedImage.dispose();
+}
+var f = id=>document.getElementById(id.toString()).checked?1:0;
+document.getElementById("generate").onclick = e=>{
+  let ye = [];
+  for (let i=0;i<=9;i++) {
+    ye.push(f(i));
+  }
+  generateImage(ye);
+};
+</script>
+<style>
+  html, body {
+    background: black;
+    color: white;
+    font-family: sans-serif;
+    display: grid;
+    place-items: center;
+    height: 100%;
+  }
+</style>
+</body>
+</html>
